@@ -1,0 +1,250 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Datos del pedido | Sazón</title>
+    <link rel="stylesheet" href="css/pedido.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<header class="header">
+    <div class="container header-content">
+        <a href="index.html" class="logo">
+            <span class="logo-icon">S</span>
+            <span>SAZÓN<span class="logo-dot">.</span></span>
+        </a>
+
+        <a href="index.html" class="back-link">← Volver al menú</a>
+    </div>
+</header>
+
+<main class="container">
+    <section class="form-section">
+        <div class="form-heading">
+            <span class="section-subtitle">ESTAMOS LISTOS PARA ATENDERTE</span>
+            <h1>Datos de tu pedido</h1>
+            <p>Completa la siguiente información para continuar.</p>
+        </div>
+
+
+        <div class="order-summary">
+            <h2>Resumen de tu pedido</h2>
+            <div id="orderItems"></div>
+
+            <div class="order-total">
+                <span>Total a pagar:</span>
+                <strong id="orderTotal">$0</strong>
+            </div>
+        </div>
+
+
+        <form id="orderForm">
+
+            <div class="form-group">
+                <label for="nombre">Nombre completo</label>
+                <input
+                    type="text"
+                    id="nombre"
+                    name="nombre"
+                    placeholder="Escribe tu nombre"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label for="correo">Correo electrónico</label>
+                <input
+                    type="email"
+                    id="correo"
+                    name="correo"
+                    placeholder="ejemplo@correo.com"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label for="mesa">Número de mesa</label>
+                <select id="mesa" name="mesa" required>
+                    <option value="">Selecciona tu mesa</option>
+                    <option value="1">Mesa 1</option>
+                    <option value="2">Mesa 2</option>
+                    <option value="3">Mesa 3</option>
+                    <option value="4">Mesa 4</option>
+                    <option value="5">Mesa 5</option>
+                    <option value="6">Mesa 6</option>
+                    <option value="7">Mesa 7</option>
+                    <option value="8">Mesa 8</option>
+                    <option value="9">Mesa 9</option>
+                    <option value="10">Mesa 10</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Modalidad de pago</label>
+
+                <div class="payment-options">
+                    <label class="payment-option">
+                        <input type="radio" name="pago" value="Efectivo" required>
+                        <span>💵 Efectivo</span>
+                    </label>
+
+                    <label class="payment-option">
+                        <input type="radio" name="pago" value="Tarjeta">
+                        <span>💳 Tarjeta</span>
+                    </label>
+
+                    <label class="payment-option">
+                        <input type="radio" name="pago" value="Transferencia">
+                        <span>📱 Transferencia</span>
+                    </label>
+                </div>
+            </div>
+
+            <button type="submit" class="submit-button">
+                Confirmar datos del pedido →
+            </button>
+
+            <p class="form-note">
+                Revisa tus datos antes de confirmar.
+            </p>
+        </form>
+    </section>
+</main>
+
+<script>
+
+
+const cart = JSON.parse(localStorage.getItem("sazonCart")) || [];
+
+const orderItems = document.getElementById("orderItems");
+const orderTotal = document.getElementById("orderTotal");
+const form = document.getElementById("orderForm");
+const submitButton = form.querySelector('button[type="submit"]');
+
+let total = 0;
+
+// Mostrar productos del pedido
+if (cart.length === 0) {
+    orderItems.textContent = "No has agregado productos al carrito.";
+    submitButton.disabled = true;
+} else {
+    cart.forEach(item => {
+        const subtotal = item.price * item.quantity;
+        total += subtotal;
+
+        const line = document.createElement("p");
+
+        line.textContent =
+            `${item.name} x ${item.quantity} — $${subtotal.toLocaleString("es-CO")}`;
+
+        orderItems.appendChild(line);
+    });
+}
+
+orderTotal.textContent = "$" + total.toLocaleString("es-CO");
+
+// Enviar pedido al backend
+form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    if (cart.length === 0) {
+        alert("Primero debes agregar productos al carrito.");
+        return;
+    }
+
+    // Verificar que los productos tengan identificador
+    if (cart.some(item => !item.id)) {
+        alert("El carrito tiene productos antiguos. Regresa al menú, vacía el carrito y agrega nuevamente los productos.");
+        return;
+    }
+
+    const nombre = document.getElementById("nombre").value.trim();
+    const correo = document.getElementById("correo").value.trim();
+    const mesa = document.getElementById("mesa").value;
+    const pagoSeleccionado = document.querySelector('input[name="pago"]:checked');
+
+    if (!pagoSeleccionado) {
+        alert("Selecciona un método de pago.");
+        return;
+    }
+
+    const pago = pagoSeleccionado.value;
+
+    const pedido = {
+        nombre,
+        correo,
+        mesa,
+        pago,
+        productos: cart.map(item => ({
+            id: item.id,
+            cantidad: item.quantity
+        }))
+    };
+
+    try {
+        submitButton.disabled = true;
+        submitButton.textContent = "Registrando pedido...";
+
+        const respuesta = await fetch("/api/pedidos", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(pedido)
+        });
+
+      
+const textoRespuesta = await respuesta.text();
+
+console.log("Estado HTTP:", respuesta.status);
+console.log("Respuesta del servidor:", textoRespuesta);
+
+let resultado;
+
+try {
+    resultado = JSON.parse(textoRespuesta);
+} catch (error) {
+    throw new Error(
+        "El servidor respondió con HTML en vez de JSON. Revisa la consola y la terminal de Node.js."
+    );
+}
+
+if (!respuesta.ok) {
+    throw new Error(
+        resultado.detalle ||
+        resultado.mensaje ||
+        "No se pudo registrar el pedido."
+    );
+}
+
+
+        alert(
+            "¡Pedido registrado correctamente!\n\n" +
+            "Cliente: " + nombre + "\n" +
+            "Mesa: " + mesa + "\n" +
+            "Código del pedido: " + resultado.codigo_pedido + "\n" +
+            "Total aproximado: $" + total.toLocaleString("es-CO")
+        );
+
+        // Vaciar carrito únicamente si el pedido se guardó
+        localStorage.removeItem("sazonCart");
+
+        window.location.href = "index.html";
+
+    } catch (error) {
+        alert("Error al registrar el pedido:\n" + error.message);
+
+        submitButton.disabled = false;
+        submitButton.textContent = "Confirmar pedido";
+    }
+});
+
+
+</script>
+
+</body>
+</html>

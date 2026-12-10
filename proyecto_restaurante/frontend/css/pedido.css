@@ -1,0 +1,243 @@
+
+:root {
+    --verde: #183c32;
+    --naranja: #e68a45;
+    --crema: #faf8f3;
+    --blanco: #ffffff;
+    --texto: #252a27;
+    --gris: #777d78;
+    --borde: #aca48f;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--crema);
+    color: var(--texto);
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+.container {
+    width: min(1100px, 90%);
+    margin: auto;
+}
+
+.header {
+    background: #829493;
+    border-bottom: 1px solid var(--borde);
+}
+
+.header-content {
+    min-height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--verde);
+    font-size: 23px;
+    font-weight: 800;
+}
+
+.logo-icon {
+    background: var(--verde);
+    color: white;
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+}
+
+.logo-dot {
+    color: var(--naranja);
+}
+
+.back-link {
+    color: var(--verde);
+    font-weight: 700;
+}
+
+.form-section {
+    max-width: 620px;
+    margin: 55px auto;
+    background: white;
+    padding: 40px;
+    border-radius: 18px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.05);
+}
+
+.form-heading {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.section-subtitle {
+    color: var(--naranja);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+}
+
+.form-heading h1 {
+    font-family: 'Playfair Display', serif;
+    color: var(--verde);
+    font-size: 36px;
+    margin: 10px 0;
+}
+
+.form-heading p {
+    color: var(--gris);
+    font-size: 14px;
+}
+
+.form-group {
+    margin-bottom: 22px;
+}
+
+.form-group > label {
+    display: block;
+    color: var(--verde);
+    font-weight: 700;
+    margin-bottom: 9px;
+}
+
+input[type="text"],
+input[type="email"],
+select {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid var(--borde);
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    background: white;
+}
+
+input:focus,
+select:focus {
+    border-color: var(--verde);
+    box-shadow: 0 0 0 3px rgba(24,60,50,.08);
+}
+
+.payment-options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.payment-option {
+    cursor: pointer;
+}
+
+.payment-option input {
+    position: absolute;
+    opacity: 0;
+}
+
+.payment-option span {
+    display: block;
+    text-align: center;
+    padding: 15px 8px;
+    border: 1px solid var(--borde);
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: .2s;
+}
+
+.payment-option input:checked + span {
+    border-color: var(--verde);
+    background: var(--verde-claro, #e9f0e9);
+    color: var(--verde);
+}
+
+.submit-button {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 9px;
+    background: var(--verde);
+    color: white;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.submit-button:hover {
+    background: #245747;
+}
+
+.form-note {
+    text-align: center;
+    color: var(--gris);
+    font-size: 12px;
+    margin-top: 17px;
+}
+
+@media (max-width: 550px) {
+    .form-section {
+        padding: 25px 18px;
+        margin: 30px auto;
+    }
+
+    .form-heading h1 {
+        font-size: 29px;
+    }
+
+    .payment-options {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* RESUMEN DEL PEDIDO */
+
+.order-summary {
+    background: var(--crema);
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.order-summary h2 {
+    color: var(--verde);
+    font-size: 19px;
+    margin-bottom: 15px;
+}
+
+.order-summary p {
+    color: var(--gris);
+    font-size: 14px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--borde);
+}
+
+.order-total {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 18px;
+    color: var(--verde);
+    font-weight: 800;
+    font-size: 18px;
+}
+
+.submit-button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}

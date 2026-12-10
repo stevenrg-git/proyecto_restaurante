@@ -1,0 +1,382 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sazón | Restaurante</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="shortcut icon" href="images/icon.png" type="png">
+</head>
+
+<body>
+<header class="header">
+    <div class="container header-content">
+        <a href="index.html" class="logo">
+            <span class="logo-icon">S</span>
+            <span>SAZÓN<span class="logo-dot">.</span></span>
+        </a>
+
+        <nav class="navigation">
+            <a href="#inicio" class="active">Inicio</a>
+            <a href="#menu">Nuestro menú</a>
+        </nav>
+
+    
+    </div>
+</header>
+
+<main>
+    <section class="hero" id="inicio">
+        <div class="container hero-content">
+            <div class="hero-text">
+                <span class="eyebrow">● SABOR QUE SE DISFRUTA</span>
+                <h1>El verdadero sabor <span>está aquí.</span></h1>
+                <p>
+                    Descubre nuestros platos preparados con ingredientes
+                    frescos y el mejor sabor. Tu próxima comida favorita
+                    está a un clic.
+                </p>
+                <a href="#menu" class="button-primary">Explorar menú →</a>
+
+                <div class="hero-info">
+                    <div>
+                        <strong>100%</strong>
+                        <span>Ingredientes frescos</span>
+                    </div>
+                    <div>
+                        <strong>+12</strong>
+                        <span>Opciones disponibles</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-image">
+                <img src="images/hamburguesa.jpg"
+                     alt="Hamburguesa artesanal">
+                <a href="#hamburguesa-clasica" class="image-label">
+                    ★ Nuestro favorito ↓
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="menu-section" id="menu">
+        <div class="container">
+            <div class="section-heading">
+                <div>
+                    <span class="section-subtitle">DESCUBRE NUESTROS SABORES</span>
+                    <h2>Nuestro menú</h2>
+                    <p>Encuentra algo delicioso para disfrutar.</p>
+                </div>
+                <span class="menu-tag">MENÚ DIGITAL</span>
+            </div>
+
+            <div class="categories">
+                <button class="category active" data-category="todos">Todos</button>
+                <button class="category" data-category="hamburguesas">Hamburguesas</button>
+                <button class="category" data-category="pizzas">Pizzas</button>
+                <button class="category" data-category="bebidas">Bebidas</button>
+                <button class="category" data-category="postres">Postres</button>
+            </div>
+
+            <div class="products-grid" id="productsGrid">
+            </div>
+
+            <!-- CARRITO DE COMPRAS -->
+            <section class="cart-section" id="carrito">
+                <div class="cart-heading">
+                    <div>
+                        <span class="section-subtitle">TU SELECCIÓN</span>
+                        <h2>Mi carrito</h2>
+                        <p>Revisa los productos que deseas ordenar.</p>
+                    </div>
+                    <span class="cart-count" id="cartCount">0 productos</span>
+                </div>
+
+                <div id="cartItems" class="cart-items">
+                    <p class="empty-cart">Tu carrito está vacío. ¡Agrega algo delicioso!</p>
+                </div>
+
+                <div class="cart-total">
+                    <span>Total de tu cuenta:</span>
+                    <strong id="cartTotal">$0</strong>
+                </div>
+
+                <a href="pedido.html" class="checkout-button" id="checkoutButton">
+                    Continuar con el pedido →
+                </a>
+            </section>
+
+        </div>
+    </section>
+</main>
+
+<script>
+   
+        
+// PRODUCTOS E IMÁGENES
+const productsGrid = document.getElementById("productsGrid");
+
+const imageMap = {
+    "hamburguesa clasica": "images/hamburguesa.jpg",
+    "hamburguesa doble": "images/hamburguesa_doble.jpg",
+    "hamburguesa bbq": "images/hamburguesa_bbq.jpg",
+    "pizza personal": "images/pizza.jpg",
+    "pizza hawaiana": "images/pizza_hawaina.jpg",
+    "pizza pepperoni": "images/pizza_pepperoni.jpg",
+    "limonada natural": "images/limonada.jpg",
+    "jugo natural": "images/jugos.jpg",
+    "malteada de vainilla": "images/malteada.jpg",
+    "pastel de chocolate": "images/postre_chocolate.jpg",
+    "tarta de fresa": "images/postre_frambuesa.jpg",
+    "cheesecake": "images/postre_fresa.jpg"
+};
+
+function normalizeText(text) {
+    return text.toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+}
+
+function escapeHTML(text) {
+    return String(text ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[character]);
+}
+
+// CARRITO
+let cart = JSON.parse(localStorage.getItem("sazonCart")) || [];
+
+const cartItems = document.getElementById("cartItems");
+const cartTotal = document.getElementById("cartTotal");
+const cartCount = document.getElementById("cartCount");
+
+function formatPrice(value) {
+    return "$" + Number(value).toLocaleString("es-CO");
+}
+
+function saveCart() {
+    localStorage.setItem("sazonCart", JSON.stringify(cart));
+}
+
+function renderCart() {
+    cartItems.innerHTML = "";
+
+    if (cart.length === 0) {
+        cartItems.innerHTML =
+            '<p class="empty-cart">Tu carrito está vacío. ¡Agrega algo delicioso!</p>';
+    }
+
+    let total = 0;
+    let quantityTotal = 0;
+
+    cart.forEach((item, index) => {
+        const subtotal = item.price * item.quantity;
+
+        total += subtotal;
+        quantityTotal += item.quantity;
+
+        const row = document.createElement("div");
+        row.className = "cart-item";
+
+        const info = document.createElement("div");
+        info.className = "cart-item-info";
+
+        const name = document.createElement("strong");
+        name.textContent = item.name;
+
+        const price = document.createElement("span");
+        price.textContent = formatPrice(item.price) + " c/u";
+
+        info.append(name, price);
+
+        const controls = document.createElement("div");
+        controls.className = "quantity-controls";
+
+        const decrease = document.createElement("button");
+        decrease.textContent = "−";
+        decrease.type = "button";
+        decrease.setAttribute("aria-label", "Disminuir cantidad");
+        decrease.addEventListener("click", () => changeQuantity(index, -1));
+
+        const quantity = document.createElement("span");
+        quantity.textContent = item.quantity;
+
+        const increase = document.createElement("button");
+        increase.textContent = "+";
+        increase.type = "button";
+        increase.setAttribute("aria-label", "Aumentar cantidad");
+        increase.addEventListener("click", () => changeQuantity(index, 1));
+
+        controls.append(decrease, quantity, increase);
+
+        const subtotalElement = document.createElement("strong");
+        subtotalElement.textContent = formatPrice(subtotal);
+
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "remove-item";
+        remove.textContent = "Eliminar";
+        remove.addEventListener("click", () => removeItem(index));
+
+        const right = document.createElement("div");
+        right.className = "cart-item-right";
+        right.append(subtotalElement, remove);
+
+        row.append(info, controls, right);
+        cartItems.appendChild(row);
+    });
+
+    cartTotal.textContent = formatPrice(total);
+    cartCount.textContent =
+        quantityTotal + (quantityTotal === 1 ? " producto" : " productos");
+
+    saveCart();
+}
+
+function addToCart(product) {
+    const existing = cart.find(item => item.name === product.name);
+
+    if (existing) {
+        existing.quantity++;
+    } else {
+        cart.push({
+             id: product.id,
+            name: product.name,
+            price: product.price,
+            quantity: 1
+        });
+    }
+
+    renderCart();
+}
+
+function changeQuantity(index, amount) {
+    cart[index].quantity += amount;
+
+    if (cart[index].quantity <= 0) {
+        cart.splice(index, 1);
+    }
+
+    renderCart();
+}
+
+function removeItem(index) {
+    cart.splice(index, 1);
+    renderCart();
+}
+
+// MOSTRAR PRODUCTOS DE MYSQL
+let allProducts = [];
+
+function renderProducts(products) {
+    productsGrid.innerHTML = "";
+
+    products.forEach(product => {
+        const name = product.nombre;
+        const category = normalizeText(product.categoria);
+        const price = Number(product.precio);
+        const image = imageMap[normalizeText(name)];
+
+        const card = document.createElement("article");
+        card.className = "product-card";
+        card.dataset.category = category;
+
+        card.innerHTML = `
+            <div class="product-image">
+                <img src="${image || "images/icon.png"}"
+                     alt="${escapeHTML(name)}">
+                ${normalizeText(name) === "hamburguesa clasica"
+                    ? '<span class="product-badge">Popular</span>'
+                    : ""}
+            </div>
+
+            <div class="product-info">
+                <span class="product-category">
+                    ${escapeHTML(product.categoria.toUpperCase())}
+                </span>
+
+                <h3>${escapeHTML(name)}</h3>
+
+                <p>${escapeHTML(product.descripcion)}</p>
+
+                <div class="product-bottom">
+                    <strong>${formatPrice(price)}</strong>
+                    <button type="button" class="add-button">+</button>
+                </div>
+            </div>
+        `;
+
+        card.querySelector(".add-button").addEventListener("click", () => {
+            addToCart({
+               id: product.producto_id,
+               name: product.nombre,
+               price: Number(product.precio)
+            });
+
+            document.getElementById("carrito").scrollIntoView({
+                behavior: "smooth"
+            });
+        });
+
+        productsGrid.appendChild(card);
+    });
+}
+
+// FILTRO DE CATEGORÍAS
+const categoryButtons = document.querySelectorAll(".category");
+
+categoryButtons.forEach(button => {
+    button.addEventListener("click", () => {
+        const selectedCategory = button.dataset.category;
+
+        categoryButtons.forEach(item => item.classList.remove("active"));
+        button.classList.add("active");
+
+        const filteredProducts = selectedCategory === "todos"
+            ? allProducts
+            : allProducts.filter(product =>
+                normalizeText(product.categoria) === selectedCategory
+            );
+
+        renderProducts(filteredProducts);
+    });
+});
+
+// CONSULTAR EL BACKEND
+async function loadProducts() {
+    try {
+        const response = await fetch("/api/productos");
+
+        if (!response.ok) {
+            throw new Error("No se pudieron obtener los productos");
+        }
+
+        const data = await response.json();
+
+        allProducts = data.filter(product => Number(product.disponible) === 1);
+
+        renderProducts(allProducts);
+
+    } catch (error) {
+        console.error("Error al cargar productos:", error);
+
+        productsGrid.innerHTML =
+            "<p>No se pudieron cargar los productos. Intenta nuevamente.</p>";
+    }
+}
+
+// INICIAR LA PÁGINA
+renderCart();
+loadProducts();
+
+
+</script>
+
+</body>
+</html>

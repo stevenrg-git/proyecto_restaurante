@@ -1,0 +1,9 @@
+# Dependencias de Node.js
+backend/node_modules/
+
+# Credenciales
+backend/.env
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
